@@ -103,6 +103,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent);width:18px;hei
 .chip.fixed{cursor:default;color:var(--muted);border-color:var(--line);background:var(--surface-2)}
 .chip:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
 .chip input{width:14px;height:14px}
+.chip.fixed input{opacity:1}
+.chip.fixed{color:var(--ink)}
+.cov-tier{font-weight:700;margin-left:4px}
 
 /* medical plan cards */
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:12px 0}
@@ -627,9 +630,10 @@ function ciQuote(H){
 
 /* ---------- build static dynamic UI ---------- */
 function covHTML(key){
-  return '<span class="cov-label">Covers</span><span class="chip fixed">You</span>'+
+  return '<span class="cov-label">Covers</span><label class="chip fixed" title="You are always covered"><input type="checkbox" checked disabled> You</label>'+
     '<label class="chip" data-w="sp"><input type="checkbox" data-k="cov.'+key+'.sp" data-t="bool"> Spouse</label>'+
-    '<label class="chip" data-w="kd"><input type="checkbox" data-k="cov.'+key+'.kd" data-t="bool"> Children</label>';
+    '<label class="chip" data-w="kd"><input type="checkbox" data-k="cov.'+key+'.kd" data-t="bool"> Children</label>'+
+    '<span class="cov-tier" data-tier></span>';
 }
 $('#cov-med').innerHTML=covHTML('med');
 
@@ -775,6 +779,10 @@ function update(){
   $$('.cov').forEach(c=>{
     const spw=$('[data-w="sp"]',c), kdw=$('[data-w="kd"]',c);
     spw.hidden=!H.sp; kdw.hidden=H.eligible.length===0;
+    const key=c.id.replace('cov-',''), tr=tierOf(key,H);
+    const people=1+((tr.t==='es'||tr.t==='fam')?1:0)+tr.kidsN;
+    const name=tr.t==='fam'?'Family':tr.t==='ee'?'Employee only':tr.t==='es'?'Employee + spouse':'Employee + '+(tr.kidsN>1?'children':'child');
+    $('[data-tier]',c).textContent='= '+name+' ('+people+(people===1?' person':' people')+')';
   });
   $$('#step-dv .addon, #flat-cards .addon').forEach(c=>{
     const key=c.id.replace('card-','');
@@ -873,7 +881,7 @@ function update(){
   /* ---------- summary ---------- */
   const L=[];
   if(sel){
-    L.push({label:'Medical',sub:MED[selPk].name+', '+NETS[state.net].key[selPk]+' network',er:sel.er,ee:sel.ee,total:sel.total});
+    L.push({label:'Medical',sub:MED[selPk].name+', '+NETS[state.net].key[selPk]+' network, '+sel.rows.length+(sel.rows.length===1?' person':' people'),er:sel.er,ee:sel.ee,total:sel.total});
   }
   const addFlat=(key)=>{ if(state.on[key]){ const q=flat[key]; L.push({label:FLAT[key].title,sub:q.label,er:0,ee:q.price,total:q.price}); } };
   addFlat('den'); addFlat('vis');
