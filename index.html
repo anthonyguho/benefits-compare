@@ -100,11 +100,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent);width:18px;hei
 .cov{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
 .cov-label{font-weight:700;color:var(--muted)}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:999px;padding:3px 11px;background:var(--surface);font-weight:600;cursor:pointer}
-.chip.fixed{cursor:default;color:var(--muted);border-color:var(--line);background:var(--surface-2)}
+.chip.fixed{cursor:default}
 .chip:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
 .chip input{width:14px;height:14px}
-.chip.fixed input{opacity:1}
-.chip.fixed{color:var(--ink)}
 .cov-tier{font-weight:700;margin-left:4px}
 
 /* medical plan cards */
@@ -630,7 +628,7 @@ function ciQuote(H){
 
 /* ---------- build static dynamic UI ---------- */
 function covHTML(key){
-  return '<span class="cov-label">Covers</span><label class="chip fixed" title="You are always covered"><input type="checkbox" checked disabled> You</label>'+
+  return '<span class="cov-label">Covers</span><label class="chip fixed" title="You are always covered"><input type="checkbox" checked aria-disabled="true" aria-label="You (always covered)"> You</label>'+
     '<label class="chip" data-w="sp"><input type="checkbox" data-k="cov.'+key+'.sp" data-t="bool"> Spouse</label>'+
     '<label class="chip" data-w="kd"><input type="checkbox" data-k="cov.'+key+'.kd" data-t="bool"> Children</label>'+
     '<span class="cov-tier" data-tier></span>';
@@ -708,6 +706,8 @@ $('#add-kid').addEventListener('click',()=>{
   const last=$('#kids-list .kid:last-child input'); if(last){last.focus();last.select();}
 });
 
+/* "You" is always covered: the box looks like the others but can't be unticked */
+document.addEventListener('click',e=>{ const i=e.target.closest&&e.target.closest('.chip.fixed'); if(i){ e.preventDefault(); $('input',i).checked=true; } });
 /* generic bindings */
 function onChange(e){
   const el=e.target; if(!el.dataset||!el.dataset.k) return;
